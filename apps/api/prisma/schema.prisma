@@ -1,0 +1,293 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CertificationStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+  EXPIRED
+}
+
+enum CheckinStatus {
+  SUBMITTED
+  VERIFIED
+  REJECTED
+}
+
+enum DataSource {
+  CSV_IMPORT
+  API
+}
+
+enum VerificationStatus {
+  VERIFIED
+  PENDING
+  FLAGGED
+}
+
+enum UserRole {
+  RANCHER
+  ADMIN
+  SNAPLANDS_STAFF
+}
+
+model Ranch {
+  id                    String              @id @default(cuid())
+  name                  String
+  location              String
+  totalAcres            Float
+  certificationStatus   CertificationStatus @default(PENDING)
+  certificationStart    DateTime?
+  ownerName             String
+  ownerEmail            String
+  ownerPhone            String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  monitoringSites       MonitoringSite[]
+  animals               Animal[]
+  lots                  Lot[]
+  users                 RanchUser[]
+
+  @@index([certificationStatus])
+}
+
+model RanchUser {
+  id        String   @id @default(cuid())
+  ranchId   String
+  userId    String
+  role      UserRole @default(RANCHER)
+  createdAt DateTime @default(now())
+
+  ranch Ranch @relation(fields: [ranchId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([ranchId, userId])
+  @@index([ranchId])
+  @@index([userId])
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  passwordHash String
+  name         String
+  role         UserRole    @default(RANCHER)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  lastLoginAt  DateTime?
+
+  ranches      RanchUser[]
+  checkins     SiteCheckin[]
+  importLogs   VerificationLog[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
+
+model MonitoringSite {
+  id          String  @id @default(cuid())
+  ranchId     String
+  name        String
+  lat         Float
+  lng         Float
+  acreage     Float
+  description String?
+  createdAt   DateTime @default(now())
+
+  ranch      Ranch        @relation(fields: [ranchId], references: [id])
+  soilTests  SoilTest[]
+  checkins   SiteCheckin[]
+  animalSites AnimalSite[]
+
+  @@index([ranchId])
+}
+
+model SoilTest {
+  id                     String     @id @default(cuid())
+  siteId                 String
+  testDate               DateTime
+  organicMatterPct       Float
+  waterInfiltrationRate  Float?
+  ph                     Float?
+  cationExchangeCapacity Float?
+  nitrogenPpm            Float?
+  phosphorusPpm          Float?
+  potassiumPpm           Float?
+  labReportUrl           String?
+  snaplandsVerificationId String?
+  dataSource             DataSource @default(CSV_IMPORT)
+  createdAt              DateTime   @default(now())
+
+  site            MonitoringSite  @relation(fields: [siteId], references: [id])
+  verificationLog VerificationLog?
+
+  @@index([siteId])
+  @@index([testDate])
+}
+
+model SiteCheckin {
+  id              String        @id @default(cuid())
+  siteId          String
+  submittedBy     String
+  checkinDate     DateTime
+  notes           String?
+  status          CheckinStatus @default(SUBMITTED)
+  submittedAt     DateTime      @default(now())
+  verifiedBy      String?
+  verifiedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  site    MonitoringSite @relation(fields: [siteId], references: [id])
+  user    User           @relation(fields: [submittedBy], references: [id])
+  photos  CheckinPhoto[]
+
+  @@index([siteId])
+  @@index([status])
+  @@index([submittedBy])
+}
+
+model CheckinPhoto {
+  id          String   @id @default(cuid())
+  checkinId   String
+  s3Key       String
+  s3Url       String
+  lat         Float?
+  lng         Float?
+  takenAt     DateTime?
+  fileHash    String
+  fileSizeBytes Int
+  mimeType    String   @default("image/jpeg")
+  createdAt   DateTime @default(now())
+
+  checkin SiteCheckin @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+
+  @@index([checkinId])
+}
+
+model Animal {
+  id                  String   @id @default(cuid())
+  ranchId             String
+  tagNumber           String
+  breed               String?
+  birthDate           DateTime?
+  harvestDate         DateTime?
+  processingFacility  String?
+  createdAt           DateTime @default(now())
+
+  ranch       Ranch        @relation(fields: [ranchId], references: [id])
+  grazingSites AnimalSite[]
+  lotAnimals  LotAnimal[]
+
+  @@index([ranchId])
+  @@unique([ranchId, tagNumber])
+}
+
+model AnimalSite {
+  id       String   @id @default(cuid())
+  animalId String
+  siteId   String
+  from     DateTime
+  to       DateTime?
+
+  animal Animal         @relation(fields: [animalId], references: [id])
+  site   MonitoringSite @relation(fields: [siteId], references: [id])
+
+  @@index([animalId])
+  @@index([siteId])
+}
+
+model Lot {
+  id                 String   @id @default(cuid())
+  ranchId            String
+  productType        String
+  processingDate     DateTime
+  packageCount       Int?
+  notes              String?
+  createdAt          DateTime @default(now())
+
+  ranch         Ranch          @relation(fields: [ranchId], references: [id])
+  animals       LotAnimal[]
+  nutrientTests NutrientTest[]
+
+  @@index([ranchId])
+  @@index([processingDate])
+}
+
+model LotAnimal {
+  lotId    String
+  animalId String
+
+  lot    Lot    @relation(fields: [lotId], references: [id])
+  animal Animal @relation(fields: [animalId], references: [id])
+
+  @@id([lotId, animalId])
+}
+
+model NutrientTest {
+  id                     String     @id @default(cuid())
+  lotId                  String
+  testDate               DateTime
+  omega3Mg               Float?
+  omega6Mg               Float?
+  vitaminEMg             Float?
+  ironMg                 Float?
+  b12Mcg                 Float?
+  zincMg                 Float?
+  cla                    Float?
+  cadmiumPpm             Float?
+  leadPpm                Float?
+  arsenicPpm             Float?
+  nickelPpm              Float?
+  heavyMetalsClear       Boolean    @default(true)
+  labReportUrl           String?
+  vanVlietVerificationId String?
+  dataSource             DataSource @default(CSV_IMPORT)
+  createdAt              DateTime   @default(now())
+
+  lot             Lot             @relation(fields: [lotId], references: [id])
+  verificationLog VerificationLog?
+
+  @@index([lotId])
+  @@index([testDate])
+}
+
+model VerificationLog {
+  id               String             @id @default(cuid())
+  soilTestId       String?            @unique
+  nutrientTestId   String?            @unique
+  sourceSystem     String
+  ingestionMethod  DataSource
+  ingestedAt       DateTime           @default(now())
+  ingestedBy       String?
+  rawFileHash      String
+  originalFilename String?
+  status           VerificationStatus @default(PENDING)
+  notes            String?
+
+  soilTest     SoilTest?     @relation(fields: [soilTestId], references: [id])
+  nutrientTest NutrientTest? @relation(fields: [nutrientTestId], references: [id])
+  importedBy   User?         @relation(fields: [ingestedBy], references: [id])
+
+  @@index([status])
+  @@index([ingestedAt])
+}
