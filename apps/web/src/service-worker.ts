@@ -42,7 +42,7 @@ registerRoute(
 const bgSyncQueue = new Queue('checkin-upload', {
   maxRetentionTime: 7 * 24 * 60, // retry for up to 7 days
   onSync: async ({ queue }) => {
-    let entry;
+    let entry: Awaited<ReturnType<typeof queue.shiftRequest>>;
     while ((entry = await queue.shiftRequest())) {
       try {
         const response = await fetch(entry.request.clone());
