@@ -54,7 +54,7 @@ const bgSyncQueue = new Queue('checkin-upload', {
         // Notify the client the upload succeeded
         const clients = await self.clients.matchAll();
         clients.forEach((client) =>
-          client.postMessage({ type: 'CHECKIN_SYNC_SUCCESS', url: entry.request.url }),
+          client.postMessage({ type: 'CHECKIN_SYNC_SUCCESS', url: entry!.request.url }),
         );
       } catch (err) {
         console.error('[SW] Check-in sync error, will retry:', err);
