@@ -20,7 +20,7 @@ const DEMO_DATA: DashboardData = {
   latestSoilTest: { organicMatterPct: 5.0, testDate: "2024-06-01", priorYearPct: 3.8 },
   latestNutrientTest: { omega3Mg: 325, omega6Mg: 162, testDate: "2024-06-01" },
   totalLotsThisYear: 8,
-  renewalDate: "2025-12-31",
+  renewalDate: "2026-12-31",
   checkinsDue: 2,
   recentCheckins: [
     { id: "ci-001", siteName: "North Pasture — Site A", status: "VERIFIED", submittedAt: "2024-06-01T10:00:00Z" },
@@ -43,7 +43,7 @@ export default function Dashboard() {
   const isLoading = false;
 
   const omegaRatio = data.latestNutrientTest
-    ? (data.latestNutrientTest.omega6Mg / data.latestNutrientTest.omega3Mg).toFixed(1)
+    ? (data.latestNutrientTest.omega3Mg / data.latestNutrientTest.omega6Mg).toFixed(1)
     : null;
 
   const omTrend = data.latestSoilTest?.priorYearPct != null
@@ -100,7 +100,7 @@ export default function Dashboard() {
           href="/portal/soil/history"
         />
         <StatCard
-          label="Omega-6:3 ratio"
+          label="Omega-3:6 ratio"
           value={omegaRatio ? `${omegaRatio}:1` : '—'}
           sub={data.latestNutrientTest ? `Lot tested ${new Date(data.latestNutrientTest.testDate).toLocaleDateString()}` : 'No test on file'}
           href="/portal/nutrient-data/history"
