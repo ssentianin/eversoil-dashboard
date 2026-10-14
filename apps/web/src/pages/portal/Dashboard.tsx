@@ -16,7 +16,7 @@ interface DashboardData {
 }
 
 const DEMO_DATA: DashboardData = {
-  ranch: { name: "Carter Ranch", location: "Big Horn Mountains, WY - 27,000 acres (20,000 deeded, 7,000 leased)", certificationStatus: "ACTIVE", certificationStart: "2024-01-01" },
+  ranch: { name: "Carter Ranch", location: "Big Horn Mountains, WY - 27,000 acres (7,000 deeded, 20,000 leased)", certificationStatus: "ACTIVE", certificationStart: "2024-01-01" },
   latestSoilTest: { organicMatterPct: 5.0, testDate: "2024-06-01", priorYearPct: 3.8 },
   latestNutrientTest: { omega3Mg: 325, omega6Mg: 162, testDate: "2024-06-01" },
   totalLotsThisYear: 8,
