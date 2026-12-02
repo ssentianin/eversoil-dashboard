@@ -6,7 +6,7 @@ import { useOfflineSync } from '../../hooks/useOfflineSync';
 interface DashboardData {
   ranch: { name: string; location: string; certificationStatus: string; certificationStart: string };
   latestSoilTest: { organicMatterPct: number; testDate: string; priorYearPct: number | null } | null;
-  latestNutrientTest: { omega3Mg: number; omega6Mg: number; testDate: string } | null;
+  latestNutrientTest: { omega3Mg: number; omega6Mg: number; testDate: string; product: string; lab: string; sampleId: string } | null;
   totalLotsThisYear: number;
   renewalDate: string | null;
   checkinsDue: number;
@@ -18,7 +18,8 @@ interface DashboardData {
 const DEMO_DATA: DashboardData = {
   ranch: { name: "Carter Ranch", location: "Big Horn Mountains, WY - 27,000 acres (7,000 deeded, 20,000 leased)", certificationStatus: "ACTIVE", certificationStart: "2024-01-01" },
   latestSoilTest: { organicMatterPct: 5.0, testDate: "2024-06-01", priorYearPct: 3.8 },
-  latestNutrientTest: { omega3Mg: 325, omega6Mg: 162, testDate: "2024-06-01" },
+  // Real result, display only (not supplier-fed; see README > Chain of data custody). Edacious sample AQHUQ, Carter ribeye, raw, fat cap on, per 100 g.
+  latestNutrientTest: { omega3Mg: 147.4, omega6Mg: 239.9, testDate: "2026-11-05T12:00:00", product: "Ribeye", lab: "Edacious", sampleId: "AQHUQ" },
   totalLotsThisYear: 8,
   renewalDate: "2026-12-31",
   checkinsDue: 2,
@@ -43,7 +44,7 @@ export default function Dashboard() {
   const isLoading = false;
 
   const omegaRatio = data.latestNutrientTest
-    ? (data.latestNutrientTest.omega3Mg / data.latestNutrientTest.omega6Mg).toFixed(1)
+    ? (data.latestNutrientTest.omega6Mg / data.latestNutrientTest.omega3Mg).toFixed(2)
     : null;
 
   const omTrend = data.latestSoilTest?.priorYearPct != null
@@ -100,9 +101,9 @@ export default function Dashboard() {
           href="/portal/soil/history"
         />
         <StatCard
-          label="Omega-3:6 ratio"
+          label="Omega-6:3 ratio"
           value={omegaRatio ? `${omegaRatio}:1` : '—'}
-          sub={data.latestNutrientTest ? `Lot tested ${new Date(data.latestNutrientTest.testDate).toLocaleDateString()}` : 'No test on file'}
+          sub={data.latestNutrientTest ? `${data.latestNutrientTest.product}, ${data.latestNutrientTest.lab} sample ${data.latestNutrientTest.sampleId}, results ${new Date(data.latestNutrientTest.testDate).toLocaleDateString()} (lower is better)` : 'No test on file'}
           href="/portal/nutrient-data/history"
         />
         <StatCard
