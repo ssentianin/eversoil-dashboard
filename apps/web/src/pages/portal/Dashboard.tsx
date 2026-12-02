@@ -5,7 +5,7 @@ import { useOfflineSync } from '../../hooks/useOfflineSync';
 
 interface DashboardData {
   ranch: { name: string; location: string; certificationStatus: string; certificationStart: string };
-  latestSoilTest: { organicMatterPct: number; testDate: string; priorYearPct: number | null } | null;
+  latestSoilTest: { organicMatterPct: number; testDate: string; priorYearPct: number | null; priorYear: string | null; scope: string } | null;
   latestNutrientTest: { omega3Mg: number; omega6Mg: number; testDate: string; product: string; lab: string; sampleId: string } | null;
   totalLotsThisYear: number;
   renewalDate: string | null;
@@ -17,7 +17,8 @@ interface DashboardData {
 
 const DEMO_DATA: DashboardData = {
   ranch: { name: "Carter Ranch", location: "Big Horn Mountains, WY - 27,000 acres (7,000 deeded, 20,000 leased)", certificationStatus: "ACTIVE", certificationStart: "2024-01-01" },
-  latestSoilTest: { organicMatterPct: 5.0, testDate: "2024-06-01", priorYearPct: 3.8 },
+  // Real series (RC, Nov 24 2026): 1.1% baseline -> 2.26% (2020) -> 5.0% (2024), 566 irrigated acres. Display only.
+  latestSoilTest: { organicMatterPct: 5.0, testDate: "2024", priorYearPct: 2.26, priorYear: "2020", scope: "566 irrigated acres" },
   // Real result, display only (not supplier-fed; see README > Chain of data custody). Edacious sample AQHUQ, Carter ribeye, raw, fat cap on, per 100 g.
   latestNutrientTest: { omega3Mg: 147.4, omega6Mg: 239.9, testDate: "2026-11-05T12:00:00", product: "Ribeye", lab: "Edacious", sampleId: "AQHUQ" },
   totalLotsThisYear: 8,
@@ -95,9 +96,9 @@ export default function Dashboard() {
         <StatCard
           label="Soil organic matter"
           value={data.latestSoilTest ? `${data.latestSoilTest.organicMatterPct}%` : '—'}
-          trend={omTrend != null ? `${omTrend >= 0 ? '+' : ''}${omTrend.toFixed(2)}% vs last year` : undefined}
+          trend={omTrend != null ? `${omTrend >= 0 ? '+' : ''}${omTrend.toFixed(2)} points since ${data.latestSoilTest?.priorYear} (${data.latestSoilTest?.priorYearPct}%)` : undefined}
           trendPositive={omTrend != null && omTrend >= 0}
-          sub={data.latestSoilTest ? `Tested ${new Date(data.latestSoilTest.testDate).toLocaleDateString()}` : 'No test on file'}
+          sub={data.latestSoilTest ? `${data.latestSoilTest.testDate} test, ${data.latestSoilTest.scope}` : 'No test on file'}
           href="/portal/soil/history"
         />
         <StatCard
