@@ -12,7 +12,6 @@ interface DashboardData {
   checkinsDue: number;
   recentCheckins: Array<{ id: string; siteName: string; status: string; submittedAt: string }>;
   recentLots: Array<{ id: string; productType: string; processingDate: string }>;
-  dataSyncStatus: { soilLastImport: string | null; nutrientLastImport: string | null };
 }
 
 const DEMO_DATA: DashboardData = {
@@ -34,7 +33,6 @@ const DEMO_DATA: DashboardData = {
     { id: "lot-20240515", productType: "Strip Steak", processingDate: "2024-05-15" },
     { id: "lot-20240420", productType: "Ground Beef", processingDate: "2024-04-20" },
   ],
-  dataSyncStatus: { soilLastImport: "2024-06-01T08:00:00Z", nutrientLastImport: "2024-06-01T08:00:00Z" },
 };
 
 export default function Dashboard() {
@@ -158,10 +156,9 @@ export default function Dashboard() {
         </section>
       </div>
 
-      {/* Sync status footer */}
-      <div className="flex gap-6 text-xs text-gray-400 pt-2">
-        <span>Soil data: {data.dataSyncStatus.soilLastImport ? `CSV imported ${new Date(data.dataSyncStatus.soilLastImport).toLocaleDateString()}` : 'Not yet imported'}</span>
-        <span>Nutrient data: {data.dataSyncStatus.nutrientLastImport ? `CSV imported ${new Date(data.dataSyncStatus.nutrientLastImport).toLocaleDateString()}` : 'Not yet imported'}</span>
+      {/* Data source footer: results arrive only by supplier feed (Standard v1.1 section 8A) */}
+      <div className="text-xs text-gray-400 pt-2">
+        Demo view. Results will arrive only by direct feed from SnapLands, Miraterra and the van Vliet lab; those feeds are not connected yet.
       </div>
     </div>
   );
